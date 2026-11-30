@@ -1,6 +1,6 @@
 {
   "name": "dbx-observation-studio",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "type": "module",
   "description": "DBX Observation Studio: debugging, performance and audit panel for the host observation bus",

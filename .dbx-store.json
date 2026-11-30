@@ -12,7 +12,7 @@
   ],
   "source": "https://github.com/Abeautifulsnow/dbx-observation-studio",
   "license": "MIT",
-  "releaseNotes": "0.3.0 — redesigned workbench. Live throughput band (120 one-second buckets, stacked by category) with a real time axis; eight vital KPI cards in a 4x2 grid with the quantile cards moved into their own domain cards; event stream gains counted filter chips and a two-minute density strip; audit page rebuilt as a flight recorder (REC pulse, capacity meter, structured recent records, a line-numbered JSONL tape with per-line folding, and an export confirmation that states the event count and size).",
+  "releaseNotes": "0.3.1 — first store submission. Same workbench as 0.3.0 (live throughput band over 120 one-second buckets with a real time axis; eight vital KPI cards with the quantile cards moved into their domain cards; counted stream filter chips plus a two-minute density strip; an audit page rebuilt as a flight recorder with a line-numbered, foldable JSONL tape and an export confirmation that states the event count and size), with the plugin id and publisher aligned to io.dbx.observation-studio / runstone.",
   "localizations": {
     "zh-CN": {
       "name": "DBX 观测工作台",
