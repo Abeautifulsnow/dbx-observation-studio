@@ -1,0 +1,21 @@
+{
+  "name": "DBX Observation Studio",
+  "description": "Debugging, performance and audit panel for the host observation bus: a live event stream with a two-minute throughput band, an event coverage lattice, findings with thresholds, a one-click Markdown report, offline capture replay, query and AI tool latency, host-side overhead, in-flight work, reconnect, and a JSONL audit export.",
+  "icon": "assets/plugin.svg",
+  "tags": ["observability", "debugging", "performance", "audit", "sql"],
+  "permissions": [
+    "host.observe:queries",
+    "host.observe:connections",
+    "host.observe:ai",
+    "host.observe:transfers",
+    "host.observe:plugins"
+  ],
+  "license": "MIT",
+  "releaseNotes": "0.3.0 — redesigned workbench. Live throughput band (120 one-second buckets, stacked by category) with a real time axis; eight vital KPI cards in a 4x2 grid with the quantile cards moved into their own domain cards; event stream gains counted filter chips and a two-minute density strip; audit page rebuilt as a flight recorder (REC pulse, capacity meter, structured recent records, a line-numbered JSONL tape with per-line folding, and an export confirmation that states the event count and size).",
+  "localizations": {
+    "zh-CN": {
+      "name": "DBX 观测工作台",
+      "description": "宿主观测事件流的调试、性能分析与审计面板：带两分钟吞吐带的实时事件流、事件覆盖晶格、可配置诊断发现、一键 Markdown 报告、离线捕获回放、查询与 AI 工具调用耗时、宿主侧开销、在途任务、一键重连，以及 JSONL 审计导出。"
+    }
+  }
+}

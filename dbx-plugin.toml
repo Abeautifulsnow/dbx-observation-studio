@@ -1,0 +1,6 @@
+schema_version = 1
+
+# The panel is hand-written HTML with no build step and no sidecar: `ui/` is
+# source, not output. Keep it that way unless a real bundler earns its place.
+[package]
+include = ["assets", "ui"]

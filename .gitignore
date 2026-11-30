@@ -1,0 +1,7 @@
+/dist/
+/node_modules/
+/.dbx-dev/
+.DS_Store
+*.log
+.codegraph/
+outputs/

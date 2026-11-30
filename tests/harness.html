@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>Observation Studio preview</title>
+    <!--
+      Preview of the panel without DBX: a fake window.dbxPlugin feeds sample
+      events. Serve the plugin directory over HTTP and open
+
+        tests/harness.html?theme=dark&locale=zh-CN&scenario=mixed
+
+      theme: system (follow the OS) | light | dark
+      locale: zh-CN | en
+      scenario: mixed (emit the sample session on load) | capture (import a
+                generated capture and open offline mode) | none
+      view: analysis | stream | audit (tab to open; handy for headless screenshots)
+    -->
+    <style>
+      body { display: flex; height: 100vh; margin: 0; font: 13px/1.5 system-ui, sans-serif; color: #1f2937; }
+      aside { width: 250px; padding: 12px; overflow: auto; border-right: 1px solid #d1d5db; background: #fafafa; }
+      aside h1 { margin: 0 0 8px; font-size: 14px; }
+      aside p { margin: 0 0 10px; color: #4b5563; font-size: 12px; }
+      aside button { display: block; width: 100%; margin: 6px 0; padding: 6px 8px; font: inherit; cursor: pointer; }
+      iframe { flex: 1; border: 0; }
+    </style>
+  </head>
+  <body>
+    <aside>
+      <h1>Observation Studio preview</h1>
+      <p>URL 参数：<code>theme=system|light|dark</code>、<code>locale=zh-CN|en</code>、<code>scenario=mixed|none</code>、<code>view=analysis|stream|audit</code>。“保存为文件”在预览里不会真的写盘。</p>
+      <button id="mixed">发送混合场景</button>
+      <button id="ai">发送一轮 AI 对话</button>
+      <button id="error">发送一条出错查询</button>
+      <button id="gap">发送丢包通知</button>
+      <button id="flood">发送 2000 个 token 增量</button>
+      <button id="capture">导入示例捕获</button>
+      <button id="lost">模拟连接断开</button>
+    </aside>
+    <iframe id="frame" title="Observation Studio"></iframe>
+    <script type="module">
+      import { aiTurn, failedQuery, mixedSession, textDelta } from "./scenarios.mjs";
+
+      const frame = document.getElementById("frame");
+      const params = new URLSearchParams(location.search);
+      const theme = params.get("theme") || "system";
+      const locale = params.get("locale") || "zh-CN";
+      const html = await (await fetch("../ui/index.html")).text();
+
+      // The fake host has to exist before the panel script runs, so it is
+      // injected into <head> of the document written into the frame.
+      const fakeHost = `<script>
+        (() => {
+          const listeners = { event: new Set(), gap: new Set() };
+          // A capture handed in by the preview so Import JSONL can be tried
+          // without a real saved file.
+          const captures = new Map();
+          window.dbxPlugin = Object.freeze({
+            locale: ${JSON.stringify(locale)},
+            capabilities: { observations: true },
+            onHostEvent(listener) { listeners.event.add(listener); return () => listeners.event.delete(listener); },
+            onHostGap(listener) { listeners.gap.add(listener); return () => listeners.gap.delete(listener); },
+            copy: (text) => navigator.clipboard.writeText(text).catch(() => undefined),
+            reopenConnection: async () => { window.__fakeHost.reconnected = (window.__fakeHost.reconnected || 0) + 1; },
+            fileTransfer: {
+              pick: async () => ({ files: [...captures.keys()].map((name) => ({ handleId: name, name, size: captures.get(name).length })) }),
+              read: async (handleId, offset, length) => {
+                const bytes = captures.get(handleId) || new Uint8Array();
+                const slice = bytes.subarray(offset, offset + length);
+                let binary = "";
+                for (const byte of slice) binary += String.fromCharCode(byte);
+                return { dataBase64: btoa(binary), length: slice.length, eof: offset + slice.length >= bytes.length };
+              },
+              beginSave: async ({ name, size }) => ({ handleId: "preview", chunkBytes: 1024 * 1024, name, size }),
+              write: async (handleId, offset, bytes) => ({ written: bytes.byteLength, nextOffset: offset + bytes.byteLength }),
+              finish: async () => {},
+              cancel: async (handleId) => { captures.delete(handleId); },
+            },
+          });
+          window.__fakeHost = {
+            emit: (event) => { for (const listener of [...listeners.event]) listener(event); },
+            gap: (skipped) => { for (const listener of [...listeners.gap]) listener({ skipped }); },
+            setCapture: (text, name) => { captures.set(name, new TextEncoder().encode(text)); },
+          };
+        })();
+      <\/script>`;
+
+      let host;
+      const run = (events) => {
+        for (const event of events) host.emit(event);
+      };
+      function importExampleCapture() {
+        const from = Date.now() - 60000;
+        const session = mixedSession({ from });
+        const jsonl = [
+          JSON.stringify({ _audit: { format: "dbx-observation-studio/jsonl/1", countedFrom: new Date(from).toISOString() } }),
+          ...session.map((event) => JSON.stringify(event)),
+        ].join("\n");
+        host.setCapture(jsonl, "example-capture.jsonl");
+        frame.contentDocument.getElementById("import").click();
+      }
+      frame.addEventListener("load", () => {
+        if (theme !== "system") frame.contentDocument.documentElement.dataset.dbxTheme = theme;
+        host = frame.contentWindow.__fakeHost;
+        const scenario = params.get("scenario") || "mixed";
+        if (scenario === "mixed") run(mixedSession({ from: Date.now() - 60000 }));
+        else if (scenario === "capture") importExampleCapture();
+        const view = params.get("view") || "analysis";
+        const tab = frame.contentDocument.querySelector(`.tabs [data-view="${view}"]`);
+        if (tab) tab.click();
+        if (params.get("help")) frame.contentDocument.getElementById("help").click();
+      });
+      frame.srcdoc = html.replace(/<head([^>]*)>/i, (match) => match + fakeHost);
+
+      const on = (id, action) => document.getElementById(id).addEventListener("click", action);
+      on("mixed", () => run(mixedSession({ from: Date.now() - 60000 })));
+      on("ai", () => run(aiTurn({ from: Date.now() - 5000 })));
+      on("error", () => run(failedQuery({ from: Date.now() - 1000 })));
+      on("gap", () => host.gap(12));
+      on("flood", () => {
+        const events = [];
+        for (let index = 0; index < 2000; index += 1) events.push(...textDelta({ from: Date.now(), startId: index + 1 }));
+        run(events);
+      });
+      on("capture", importExampleCapture);
+      on("lost", () => {
+        host.emit({
+          id: 9001,
+          tsMs: Date.now(),
+          kind: "connection.liveness_lost",
+          connectionId: "conn-1",
+          database: "app",
+          payload: { failureKind: "timeout" },
+        });
+      });
+    </script>
+  </body>
+</html>

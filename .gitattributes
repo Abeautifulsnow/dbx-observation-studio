@@ -1,0 +1,4 @@
+# Windows dev + Linux CI: keep the repo in LF so diffs do not churn.
+* text=auto eol=lf
+*.png binary
+*.dbxp binary
