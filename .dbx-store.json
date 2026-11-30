@@ -10,6 +10,7 @@
     "host.observe:transfers",
     "host.observe:plugins"
   ],
+  "source": "https://github.com/Abeautifulsnow/dbx-observation-studio",
   "license": "MIT",
   "releaseNotes": "0.3.0 — redesigned workbench. Live throughput band (120 one-second buckets, stacked by category) with a real time axis; eight vital KPI cards in a 4x2 grid with the quantile cards moved into their own domain cards; event stream gains counted filter chips and a two-minute density strip; audit page rebuilt as a flight recorder (REC pulse, capacity meter, structured recent records, a line-numbered JSONL tape with per-line folding, and an export confirmation that states the event count and size).",
   "localizations": {

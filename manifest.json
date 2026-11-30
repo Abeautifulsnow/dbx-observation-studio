@@ -7,6 +7,8 @@
   "publisher": "dbx",
   "icon": "assets/plugin.svg",
   "description": "Debugging, performance and audit panel for the host observation bus: a live event stream with a two-minute throughput band, an event coverage lattice, findings with thresholds, a one-click Markdown report, offline capture replay, query and AI tool latency, host-side overhead, in-flight work, reconnect, and a JSONL audit export.",
+  "source": "https://github.com/Abeautifulsnow/dbx-observation-studio",
+  "homepage": "https://github.com/Abeautifulsnow/dbx-observation-studio",
   "engines": {
     "dbx": ">=0.6.0",
     "host_api": "^1.0"
