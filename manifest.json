@@ -3,7 +3,7 @@
   "manifest_version": 1,
   "id": "io.dbx.observation-studio",
   "name": "DBX Observation Studio",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "publisher": "runstone",
   "icon": "assets/plugin.svg",
   "description": "Debugging, performance and audit panel for the host observation bus: a live event stream with a two-minute throughput band, an event coverage lattice, findings with thresholds, a one-click Markdown report, offline capture replay, query and AI tool latency, host-side overhead, in-flight work, reconnect, and a JSONL audit export.",

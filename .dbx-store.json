@@ -1,6 +1,6 @@
 {
   "name": "DBX Observation Studio",
-  "description": "Debugging, performance and audit panel for the host observation bus: a live event stream with a two-minute throughput band, an event coverage lattice, findings with thresholds, a one-click Markdown report, offline capture replay, query and AI tool latency, host-side overhead, in-flight work, reconnect, and a JSONL audit export.",
+  "description": "Debugging, performance and audit panel for the host observation bus: a live event stream with a two-minute throughput band, a self-check strip that explains empty categories, start/finish pairing, per-connection stream filtering, an event coverage lattice, findings with thresholds, a one-click Markdown report, offline capture replay, query and AI tool latency, host-side overhead, in-flight work, reconnect, and a JSONL audit export.",
   "icon": "assets/plugin.svg",
   "tags": ["observability", "debugging", "performance", "audit", "sql"],
   "permissions": [
@@ -12,7 +12,7 @@
   ],
   "source": "https://github.com/Abeautifulsnow/dbx-observation-studio",
   "license": "MIT",
-  "releaseNotes": "0.3.1 — first store submission. Same workbench as 0.3.0 (live throughput band over 120 one-second buckets with a real time axis; eight vital KPI cards with the quantile cards moved into their domain cards; counted stream filter chips plus a two-minute density strip; an audit page rebuilt as a flight recorder with a line-numbered, foldable JSONL tape and an export confirmation that states the event count and size), with the plugin id and publisher aligned to io.dbx.observation-studio / runstone.",
+  "releaseNotes": "0.3.2 — diagnostic surfaces. A self-check strip above the KPI grid says what arrived and why a category can still read 0 (it names manual transactions, explicit transactions and multi-statement scripts, which the host does not observe yet); a pairing card next to in-flight counts every start against its finish and flags orphan ends; the stream view gains a connection chip whose popover narrows by connection id and dims what it filters. Also fixes the all-connections count so drop notices no longer inflate it.",
   "localizations": {
     "zh-CN": {
       "name": "DBX 观测工作台",

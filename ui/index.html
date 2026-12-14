@@ -452,6 +452,161 @@
 
       /* ---------- cards ---------- */
       .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 10px; align-items: start; }
+      /* Pairing answers "did every start find its finish"; in-flight answers
+         "what is open right now". They sit side by side, so both stretch to
+         the row height instead of leaving one card short. */
+      .grid > .card.inflight, .grid > .card.pair { display: flex; flex-direction: column; align-self: stretch; }
+      .card-foot { margin-top: auto; padding-top: 10px; display: grid; gap: 4px; }
+      .card-foot .hint { margin: 0; }
+      /* Not .hint: the in-flight card's first .hint element is the explanatory
+         copy a test asserts on, so the summary uses its own class. */
+      .foot-line { margin: 0; color: var(--ink-2); font-size: 11px; }
+      .pair-list { margin-top: 2px; }
+      .pair-row {
+        display: grid;
+        grid-template-columns: 5.6rem minmax(0, 20rem) 3.2rem;
+        gap: 10px;
+        align-items: center;
+        padding: 5px 0;
+      }
+      .pair-name { color: var(--ink-2); font-size: 11px; }
+      .pair-body { min-width: 0; }
+      .pair-nums { display: flex; align-items: baseline; gap: 6px; font: 11px var(--font-data); color: var(--ink); }
+      .pair-nums em { font-style: normal; color: var(--ink-3); }
+      .pair-bar {
+        display: flex;
+        margin-top: 3px;
+        max-width: 20rem;
+        height: 3px;
+        border-radius: 99px;
+        background: var(--sunken);
+        box-shadow: inset 0 0 0 1px var(--line);
+        overflow: hidden;
+      }
+      .pair-bar i { display: block; height: 100%; background: var(--ok); }
+      .pair-bar i.open { background: var(--warn); }
+      .pair-pct { text-align: right; font: 10.5px var(--font-data); color: var(--ink-2); }
+      .pair-flag { grid-column: 2 / 4; margin: -2px 0 2px; color: var(--warn); font-size: 10.5px; }
+      .pair-empty { color: var(--ink-3); font-size: 11px; }
+      /* Connection filter: a chip plus a popover rather than a native <select>,
+         so it matches the category chips and can dim what it filters. */
+      .filters { position: relative; z-index: 6; }
+      .conn-filter { position: relative; display: inline-flex; }
+      .conn-trigger {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        height: 24px;
+        padding: 0 10px;
+        border: 1px solid var(--line-2);
+        border-radius: 999px;
+        background: var(--hover);
+        color: var(--ink);
+        font: 11.5px var(--font-ui);
+        cursor: pointer;
+      }
+      .conn-trigger .caret { color: var(--ink-3); font-size: 9px; }
+      .conn-filter[data-open="true"] .conn-trigger {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent);
+      }
+      .conn-filter[data-open="true"] .conn-trigger .caret { color: var(--accent); }
+      .conn-menu {
+        position: absolute;
+        z-index: 20;
+        top: 30px;
+        left: 0;
+        width: 292px;
+        padding: 5px;
+        border-radius: 11px;
+        border: 1px solid var(--line-2);
+        background: var(--panel-2);
+        box-shadow: var(--shadow-card);
+      }
+      .conn-option {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 8px;
+        width: 100%;
+        padding: 6px 8px;
+        border: 0;
+        border-radius: 7px;
+        background: none;
+        color: var(--ink-2);
+        font: 11.5px var(--font-ui);
+        text-align: left;
+        cursor: pointer;
+      }
+      .conn-option:hover { background: var(--hover); }
+      .conn-option[aria-selected="true"] { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--ink); }
+      .conn-option code { font: 10.5px var(--font-data); color: inherit; }
+      .conn-option em { font-style: normal; color: var(--ink-3); font-size: 10.5px; }
+      .conn-more { margin-top: 3px; padding: 6px 8px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 10.5px; }
+      /* Dims only what the popover filters, so the filter row stays legible. */
+      .conn-dim { position: absolute; left: 0; right: 0; top: 52px; bottom: 0; z-index: 5; background: rgba(7, 8, 11, 0.62); }
+      /* Self-check strip: one line of numbers collapsed; expanded it is a
+         popover over the KPI grid, so opening it never pushes the page. */
+      .diag-wrap { position: relative; margin-bottom: 10px; }
+      .diag { padding: 0; border-color: var(--line-2); }
+      .diag-head {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        width: 100%;
+        padding: 7px 14px;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+      }
+      .diag-dot { flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 9px -1px var(--ok); }
+      .diag-dot[data-tone="warn"] { background: var(--warn); box-shadow: 0 0 9px -1px var(--warn); }
+      .diag-sum { font: 11.5px var(--font-data); color: var(--ink-2); }
+      .diag-more { margin-left: auto; padding: 2px 9px; border: 1px solid var(--line-2); border-radius: 999px; color: var(--ink-2); font-size: 11px; }
+      .diag-head[aria-expanded="true"] .diag-more { border-color: var(--accent); color: var(--accent); }
+      .diag-pop {
+        position: absolute;
+        z-index: 30;
+        top: calc(100% + 8px);
+        left: 0;
+        width: 626px;
+        max-width: 100%;
+        padding: 11px 13px;
+        border: 1px solid var(--line-2);
+        border-radius: 14px;
+        background: var(--panel-2);
+        box-shadow: var(--shadow-card);
+      }
+      .diag-grid { display: grid; grid-template-columns: 0.82fr 0.95fr 1fr; gap: 9px; }
+      .diag-grid h3 { margin: 0 0 7px; color: var(--ink-3); font-size: 10px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+      .diag-kv { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; font-size: 11px; }
+      .diag-kv span:nth-child(odd) { color: var(--ink-3); }
+      .diag-kv span:nth-child(even) { font-family: var(--font-data); }
+      .diag-caps { display: flex; flex-wrap: wrap; gap: 5px; }
+      .diag-cap { padding: 2px 7px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-3); font-size: 10.5px; }
+      .diag-cap[data-on="true"] { color: var(--ink); border-color: var(--line-2); }
+      .diag-cap[data-on="true"]::before { content: "\00b7"; color: var(--ok); margin-right: 5px; }
+      .diag-cap[data-on="false"]::before { content: "\00d7"; margin-right: 5px; }
+      .diag-arr { display: grid; gap: 3px; }
+      .diag-arr-row { display: grid; grid-template-columns: 3.4rem auto 1fr; gap: 8px; align-items: baseline; font-size: 11px; }
+      .diag-arr-row em { font-style: normal; color: var(--ink-3); }
+      .diag-arr-row b { font: 600 11.5px var(--font-data); }
+      .diag-arr-row b.zero { color: var(--warn); }
+      .diag-arr-row s { justify-self: end; text-decoration: none; color: var(--ink-3); font: 10px var(--font-data); }
+      .diag-hint {
+        margin: 10px 0 0;
+        padding: 8px 10px;
+        border-left: 2px solid var(--warn);
+        border-radius: 9px;
+        background: color-mix(in srgb, var(--warn) 8%, transparent);
+        color: var(--ink-2);
+        font-size: 10.5px;
+        line-height: 1.55;
+      }
+      /* Dim the grid, not the popover: it sits over the KPIs and nothing moves. */
+      #view-analysis.diag-open .kpis { filter: brightness(0.45); }
       .card {
         position: relative;
         min-width: 0;
@@ -1004,6 +1159,24 @@
           </div>
         </section>
 
+        <div class="diag-wrap" id="diag-wrap">
+          <section class="card diag">
+            <button type="button" class="diag-head" id="diag-toggle" aria-expanded="false" aria-controls="diag-pop">
+              <span class="diag-dot" id="diag-dot"></span>
+              <span class="diag-sum" id="diag-summary"></span>
+              <span class="diag-more" id="diag-more"></span>
+            </button>
+          </section>
+          <div class="diag-pop" id="diag-pop" hidden>
+            <div class="diag-grid">
+              <div><h3 data-i18n="diag.session"></h3><div class="diag-kv" id="diag-session"></div></div>
+              <div><h3 data-i18n="diag.caps"></h3><div class="diag-caps" id="diag-caps"></div></div>
+              <div><h3 data-i18n="diag.arrivals"></h3><div class="diag-arr" id="diag-arrivals"></div></div>
+            </div>
+            <p class="diag-hint" id="diag-hint" hidden></p>
+          </div>
+        </div>
+
         <div class="kpis">
           <div class="kpi primary" id="k-received-card">
             <div class="kpi-head"><span class="label" data-i18n="kpi.events"></span><span class="legend" id="k-events-legend"></span></div>
@@ -1079,14 +1252,25 @@
             <p class="hint" data-i18n="hint.coverage"></p>
           </section>
 
-          <section class="card">
+          <section class="card inflight">
             <h2><span data-i18n="sec.inflight"></span><button type="button" id="clear-inflight" class="small" data-i18n="clearInflight"></button></h2>
             <table>
               <thead><tr><th style="width:22%" data-i18n="col.type"></th><th style="width:46%" data-i18n="col.name"></th><th style="width:20%" data-i18n="col.source"></th><th style="width:12%" data-i18n="col.age"></th></tr></thead>
               <tbody id="inflight-rows"></tbody>
             </table>
-            <p class="hint" data-i18n="hint.inflight"></p>
-          </section>
+              <div class="card-foot">
+                <p class="foot-line" id="inflight-summary"></p>
+                <p class="hint" data-i18n="hint.inflight"></p>
+              </div>
+            </section>
+
+            <section class="card pair">
+              <h2><span data-i18n="sec.pairing"></span><span class="legend" data-i18n="pair.scope"></span></h2>
+              <div class="pair-list" id="pair-rows"></div>
+              <div class="card-foot">
+                <p class="hint" data-i18n="hint.pairing"></p>
+              </div>
+            </section>
 
           <section class="card">
             <h2><span data-i18n="sec.tools"></span></h2>
@@ -1165,9 +1349,16 @@
           <label class="chip"><input type="checkbox" checked data-category="transfer" /><span data-i18n="category.transfer"></span><b data-count="transfer">0</b></label>
           <label class="chip"><input type="checkbox" checked data-category="plugin" /><span data-i18n="category.plugin"></span><b data-count="plugin">0</b></label>
           <label class="chip muted"><input type="checkbox" id="show-deltas" /><span data-i18n="stream.deltas"></span></label>
+          <div class="conn-filter" id="conn-filter" data-open="false">
+            <button type="button" class="conn-trigger" id="conn-trigger" aria-haspopup="listbox" aria-expanded="false">
+              <span id="conn-label"></span><b class="caret" aria-hidden="true">▾</b>
+            </button>
+            <div class="conn-menu" id="conn-menu" role="listbox" hidden></div>
+          </div>
           <input type="search" id="stream-filter" data-i18n-placeholder="stream.placeholder" />
           <span class="hint" id="stream-count"></span>
         </div>
+        <div class="conn-dim" id="conn-dim" hidden></div>
         <div class="density-row">
           <span class="density-label" data-i18n="stream.density"></span>
           <div class="density" id="stream-density" aria-hidden="true"></div>
@@ -1401,6 +1592,42 @@
         // [中文, English], picked once from the host locale. {name} is filled
         // in by format().
         const MESSAGES = {
+          "sec.pairing": ["配对完整性", "Pairing"],
+          "stream.allConnections": ["全部连接", "All connections"],
+          "stream.moreConnections": ["还有 {count} 个连接", "{count} more connections"],
+          "diag.summary": ["已收 {events} 事件 · 连接 {connections} / 查询 {queries} · 面板已开 {uptime}", "{events} events · {connections} conn / {queries} queries · open {uptime}"],
+          "diag.open": ["查看诊断", "Diagnosis"],
+          "diag.close": ["收起", "Hide"],
+          "diag.session": ["面板会话", "Panel session"],
+          "diag.caps": ["宿主能力", "Host capabilities"],
+          "diag.arrivals": ["类目到达", "Category arrivals"],
+          "diag.kv.opened": ["挂载时刻", "Opened at"],
+          "diag.kv.uptime": ["运行时长", "Uptime"],
+          "diag.kv.dropped": ["宿主丢弃", "Dropped"],
+          "diag.kv.mode": ["刷新状态", "Refresh"],
+          "diag.kv.live": ["实时", "live"],
+          "diag.kv.paused": ["已暂停", "paused"],
+          "diag.cap.save": ["保存文件", "Save files"],
+          "diag.cap.read": ["读取捕获", "Read captures"],
+          "diag.cap.gap": ["丢弃通知", "Drop notices"],
+          "diag.cap.storage": ["持久偏好", "Persisted prefs"],
+          "diag.none": ["未收到", "not received"],
+          "diag.hint.late": ["面板刚打开，事件从此刻开始统计，不包含之前的活动。", "The panel just opened; events are counted from now on."],
+          "diag.hint.empty": ["尚未收到任何观测事件。先确认宿主版本带有观测能力，或换一个连接试一条最简单的查询。", "No observation events yet. Check that the host has the observation bus, or run one simple query on another connection."],
+          "diag.hint.zero": ["{category}事件尚未到达。若你刚执行过操作，请确认：① 操作发生在面板打开之后；② 该执行不在手动事务 / 显式事务 / 脚本多语句中——这些路径当前可能不被观测。", "No {category} events yet. If you just ran something, check that it happened after this panel opened and was not inside a manual transaction, an explicit transaction, or a multi-statement script; those paths may not be observed."],
+          "pair.scope": ["自面板打开以来", "since this panel opened"],
+          "pair.query": ["查询", "Queries"],
+          "pair.tool": ["AI 工具调用", "AI tool calls"],
+          "pair.turn": ["AI 回合", "AI turns"],
+          "pair.approval": ["审批", "Approvals"],
+          "pair.open": ["{count} 条未见结束", "{count} not closed"],
+          "pair.orphan": ["{count} 条结束无开始", "{count} closed without start"],
+          "pair.empty": ["尚无样本", "no samples yet"],
+          "inflight.summary": ["{count} 条在途 · 最长已开 {age}", "{count} in flight · oldest {age}"],
+          "hint.pairing": [
+            "起始多于结束：还在跑，或事件被丢了；结束多于起始：中间态丢了。活动停止后两侧应归零。",
+            "Starts above finishes: still running, or events were dropped. Finishes above starts: the middle was lost. Both should settle to zero once activity stops.",
+          ],
           "title": ["观测工作台", "Observation Studio"],
           "trace.title": ["实时吞吐 · 近 2 分钟", "Live throughput · last 2 min"],
           "trace.unit": [" 条/分钟", " /min"],
@@ -1749,6 +1976,8 @@
             kindCounts: new Map(),
             lastSeen: new Map(),
             unknownKinds: new Map(),
+            // "" means every connection; the id narrows the stream view only.
+            streamConnection: "",
             dropped: 0,
             gapNotices: 0,
             query: {
@@ -2142,6 +2371,7 @@
           state.lastSeen.set(kind, stamp);
           if (!KNOWN_KINDS.has(kind)) state.unknownKinds.set(kind, (state.unknownKinds.get(kind) || 0) + 1);
           touch("coverage");
+          touch("pairing");
 
           let detail;
           if (category === "query") trackQuery(event, payload, kind);
@@ -2969,9 +3199,140 @@
           flashIfChanged(node, raw);
         }
 
+        // ------------------------------------------------------------------
+        // Self-check strip. A bare 0 cannot tell "no activity" from "this path
+        // is not observed", so the strip names what arrived and why a category
+        // might still be empty.
+        // ------------------------------------------------------------------
+        const DIAG_ZERO_MS = 60000;
+
+        function formatUptime(ms) {
+          const total = Math.max(0, Math.floor(ms / 1000));
+          const hours = Math.floor(total / 3600);
+          const minutes = Math.floor((total % 3600) / 60);
+          const seconds = total % 60;
+          const pad = (value) => String(value).padStart(2, "0");
+          return hours ? `${hours}:${pad(minutes)}:${pad(seconds)}` : `${minutes}:${pad(seconds)}`;
+        }
+
+        function categoryStats() {
+          return CATEGORIES.map((category) => {
+            let count = 0;
+            let last = 0;
+            for (const kind of category.kinds) {
+              count += state.kindCounts.get(kind) || 0;
+              last = Math.max(last, state.lastSeen.get(kind) || 0);
+            }
+            return { id: category.id, count, last };
+          });
+        }
+
+        function setDiag(open) {
+          const pop = $("diag-pop");
+          const toggle = $("diag-toggle");
+          const view = $("view-analysis");
+          if (!pop || !toggle) return;
+          pop.hidden = !open;
+          toggle.setAttribute("aria-expanded", open ? "true" : "false");
+          $("diag-more").textContent = open ? t("diag.close") : t("diag.open");
+          if (view) view.classList.toggle("diag-open", open);
+          if (open) renderDiagPop();
+        }
+
+        function renderDiagPop() {
+          const pop = $("diag-pop");
+          if (!pop || pop.hidden) return;
+          const stats = categoryStats();
+
+          const session = document.createDocumentFragment();
+          const kv = (label, value) => {
+            const key = document.createElement("span");
+            key.textContent = label;
+            const val = document.createElement("span");
+            val.textContent = value;
+            session.append(key, val);
+          };
+          kv(t("diag.kv.opened"), formatTime(state.startedAt));
+          kv(t("diag.kv.uptime"), formatUptime(Date.now() - state.startedAt));
+          kv(t("diag.kv.dropped"), gapSupported ? formatCount(state.dropped) : "\u2013");
+          kv(t("diag.kv.mode"), state.frozen ? t("diag.kv.paused") : t("diag.kv.live"));
+          $("diag-session").replaceChildren(session);
+
+          const fileTransfer = plugin && plugin.fileTransfer;
+          const caps = [
+            { label: t("diag.cap.save"), on: Boolean(fileTransfer && typeof fileTransfer.beginSave === "function") },
+            {
+              label: t("diag.cap.read"),
+              on: Boolean(fileTransfer && typeof fileTransfer.pick === "function" && typeof fileTransfer.read === "function"),
+            },
+            { label: t("diag.cap.gap"), on: gapSupported },
+            { label: t("diag.cap.storage"), on: false },
+            { label: `locale \u00b7 ${hostLocale || "\u2013"}`, on: true },
+          ];
+          const capsFragment = document.createDocumentFragment();
+          for (const cap of caps) {
+            const node = document.createElement("span");
+            node.className = "diag-cap";
+            node.dataset.on = cap.on ? "true" : "false";
+            node.textContent = cap.label;
+            capsFragment.append(node);
+          }
+          $("diag-caps").replaceChildren(capsFragment);
+
+          const arrivals = document.createDocumentFragment();
+          for (const stat of stats) {
+            const row = document.createElement("div");
+            row.className = "diag-arr-row";
+            const name = document.createElement("em");
+            name.textContent = t(`category.${stat.id}`);
+            const count = document.createElement("b");
+            count.textContent = stat.count ? formatCount(stat.count) : t("diag.none");
+            if (!stat.count) count.className = "zero";
+            const last = document.createElement("s");
+            last.textContent = stat.count ? formatTime(stat.last) : "\u2013";
+            row.append(name, count, last);
+            arrivals.append(row);
+          }
+          $("diag-arrivals").replaceChildren(arrivals);
+
+          const hint = $("diag-hint");
+          const uptime = Date.now() - state.startedAt;
+          const zero = stats.find((stat) => !stat.count);
+          if (uptime < DIAG_ZERO_MS) {
+            hint.textContent = t("diag.hint.late");
+          } else if (stats.every((stat) => !stat.count)) {
+            hint.textContent = t("diag.hint.empty");
+          } else if (zero) {
+            hint.textContent = format("diag.hint.zero", { category: t(`category.${zero.id}`) });
+          }
+          hint.hidden = uptime < DIAG_ZERO_MS ? false : !(zero || stats.every((stat) => !stat.count));
+        }
+
+        function renderDiagnosis() {
+          const summary = $("diag-summary");
+          if (!summary) return;
+          const stats = categoryStats();
+          const queries = stats.find((stat) => stat.id === "query") || { count: 0 };
+          const connections = stats.find((stat) => stat.id === "connection") || { count: 0 };
+          const uptime = Date.now() - state.startedAt;
+          summary.textContent = format("diag.summary", {
+            events: formatCount(state.received),
+            connections: formatCount(connections.count),
+            queries: formatCount(queries.count),
+            uptime: formatUptime(uptime),
+          });
+          // Amber only when a category is still empty and the panel has had
+          // long enough to see one; a brand-new panel is not a problem.
+          const lagging = uptime >= DIAG_ZERO_MS && stats.some((stat) => !stat.count);
+          $("diag-dot").dataset.tone = lagging ? "warn" : "ok";
+          const pop = $("diag-pop");
+          if (pop && !pop.hidden) renderDiagPop();
+        }
+
         function renderAnalysis() {
           renderFindings();
           renderTrace();
+          renderDiagnosis();
           const minutes = Math.max((Date.now() - state.startedAt) / 60000, 1 / 60);
           const query = state.query;
           const connection = state.connection;
@@ -3063,6 +3424,7 @@
           renderIfChanged("transfers", renderTransfers);
           renderIfChanged("coverage", renderCoverage);
           renderIfChanged("inflight", renderInflight);
+          renderIfChanged("pairing", renderPairing);
           renderIfChanged("latency", renderLatency);
           renderIfChanged("tools", renderToolTable);
           renderIfChanged("slowest", renderSlowest);
@@ -3242,6 +3604,95 @@
             fragment.append(tableRow(cell(item.type), ellipsisCell(item.name), ellipsisCell(item.source), cell(formatAge(now - item.stamp), "num")));
           }
           $("inflight-rows").replaceChildren(fragment);
+          const summary = $("inflight-summary");
+          if (summary) {
+            summary.textContent = items.length
+              ? format("inflight.summary", { count: formatCount(items.length), age: formatAge(now - items[0].stamp) })
+              : "";
+          }
+        }
+
+        // Pairing is computed from the ingested kind counts, so it works the
+        // same for live events and imported captures. Coverage says "this kind
+        // was seen"; pairing says "every start found its finish".
+        const PAIRS = [
+          { id: "query", start: "query.started", end: "query.finished" },
+          { id: "tool", start: "ai.tool_call_started", end: "ai.tool_call_finished" },
+          { id: "turn", start: "ai.turn_started", end: "ai.turn_ended" },
+          { id: "approval", start: "ai.approval_required", end: "ai.approval_resolved" },
+        ];
+
+        function renderPairing() {
+          const host = $("pair-rows");
+          if (!host) return;
+          const fragment = document.createDocumentFragment();
+          for (const pair of PAIRS) {
+            const started = state.kindCounts.get(pair.start) || 0;
+            const finished = state.kindCounts.get(pair.end) || 0;
+            const row = document.createElement("div");
+            row.className = "pair-row";
+
+            const name = document.createElement("span");
+            name.className = "pair-name";
+            name.textContent = t(`pair.${pair.id}`);
+
+            const body = document.createElement("div");
+            body.className = "pair-body";
+            const pct = document.createElement("span");
+            pct.className = "pair-pct";
+
+            if (!started && !finished) {
+              const empty = document.createElement("span");
+              empty.className = "pair-empty";
+              empty.textContent = t("pair.empty");
+              body.append(empty);
+              pct.textContent = "\u2013";
+            } else {
+              const nums = document.createElement("div");
+              nums.className = "pair-nums";
+              const startNode = document.createElement("span");
+              startNode.textContent = formatCount(started);
+              const arrow = document.createElement("em");
+              arrow.textContent = "\u25B8";
+              const endNode = document.createElement("span");
+              endNode.textContent = formatCount(finished);
+              nums.append(startNode, arrow, endNode);
+
+              const bar = document.createElement("div");
+              bar.className = "pair-bar";
+              const total = Math.max(started, finished, 1);
+              const closed = Math.min(started, finished);
+              const fill = document.createElement("i");
+              fill.style.width = `${(closed / total) * 100}%`;
+              bar.append(fill);
+              const open = total - closed;
+              if (open > 0) {
+                const gap = document.createElement("i");
+                gap.className = "open";
+                gap.style.width = `${(open / total) * 100}%`;
+                bar.append(gap);
+              }
+              body.append(nums, bar);
+              pct.textContent = `${Math.round((closed / total) * 100)}%`;
+
+              // An orphan finish is the stronger signal: the start never
+              // reached this panel, so nothing is "still running".
+              const delta = finished - started;
+              if (delta !== 0) {
+                const note = document.createElement("p");
+                note.className = "hint pair-flag";
+                note.textContent = delta > 0
+                  ? format("pair.orphan", { count: formatCount(delta) })
+                  : format("pair.open", { count: formatCount(-delta) });
+                row.append(name, body, pct, note);
+                fragment.append(row);
+                continue;
+              }
+            }
+            row.append(name, body, pct);
+            fragment.append(row);
+          }
+          host.replaceChildren(fragment);
         }
 
         function renderLatency() {
@@ -3378,6 +3829,9 @@
           for (let index = state.ring.length - 1; index >= 0 && shown.length < STREAM_ROWS; index--) {
             const entry = state.ring[index];
             // Drop notices belong to every category.
+            // Drop notices carry no connection, so they are hidden while a
+            // specific connection is selected.
+            if (state.streamConnection && (entry.marker || text(entry.event.connectionId) !== state.streamConnection)) continue;
             if (!entry.marker) {
               if (!options.categories.has(categoryOf(entry.event.kind))) continue;
               if (keyword && !entrySearch(entry).includes(keyword)) continue;
@@ -3391,10 +3845,119 @@
           $("stream-count").textContent = format("stream.count", { shown: shown.length, buffered: formatCount(state.ring.length) });
           renderStreamChips();
           renderStreamDensity();
+          renderStreamConnection();
         }
 
         // Per-category totals double as the filter labels: a chip tells you what
         // you would get before you toggle it.
+        // ------------------------------------------------------------------
+        // Connection filter. A native <select> would fight the chip row's
+        // styling and cannot dim the table it filters, so this is a chip plus
+        // a popover. Selection lives in memory only.
+        // ------------------------------------------------------------------
+        const MAX_CONN_OPTIONS = 20;
+
+        function shortId(id) {
+          const value = text(id);
+          return value.length > 12 ? `${value.slice(0, 8)}\u2026${value.slice(-4)}` : value;
+        }
+
+        function connectionDatabase(id) {
+          for (let index = state.ring.length - 1; index >= 0; index -= 1) {
+            const entry = state.ring[index];
+            if (entry.marker) continue;
+            if (text(entry.event.connectionId) === id && entry.event.database) return text(entry.event.database);
+          }
+          return "";
+        }
+
+        function connectionOptions() {
+          const counts = new Map();
+          for (const entry of state.ring) {
+            if (entry.marker) continue;
+            const id = text(entry.event.connectionId);
+            if (!id) continue;
+            counts.set(id, (counts.get(id) || 0) + 1);
+          }
+          return [...counts.entries()].sort((left, right) => right[1] - left[1] || left[0].localeCompare(right[0]));
+        }
+
+        function renderStreamConnection() {
+          const label = $("conn-label");
+          if (!label) return;
+          const id = state.streamConnection;
+          const database = id ? connectionDatabase(id) : "";
+          label.textContent = id ? `${shortId(id)}${database ? ` \u00b7 ${database}` : ""}` : t("stream.allConnections");
+          const menu = $("conn-menu");
+          if (menu && !menu.hidden) renderConnMenu();
+        }
+
+        function renderConnMenu() {
+          const menu = $("conn-menu");
+          if (!menu || menu.hidden) return;
+          const options = connectionOptions();
+          const fragment = document.createDocumentFragment();
+          const option = (id, labelNode, count) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "conn-option";
+            button.dataset.connection = id;
+            button.setAttribute("role", "option");
+            button.setAttribute("aria-selected", state.streamConnection === id ? "true" : "false");
+            const name = document.createElement("span");
+            name.append(labelNode);
+            const total = document.createElement("em");
+            total.textContent = formatCount(count);
+            button.append(name, total);
+            button.addEventListener("click", () => {
+              state.streamConnection = id;
+              setConnMenu(false);
+              touch("stream");
+              renderNow();
+            });
+            return button;
+          };
+          // Sum the per-connection counts instead of using ring.length: drop
+          // notices are in the ring but belong to no connection, so the two
+          // numbers would not add up.
+          const allTotal = options.reduce((sum, [, count]) => sum + count, 0);
+          fragment.append(option("", document.createTextNode(t("stream.allConnections")), allTotal));
+          for (const [id, count] of options.slice(0, MAX_CONN_OPTIONS)) {
+            const code = document.createElement("code");
+            code.textContent = shortId(id);
+            const database = connectionDatabase(id);
+            const wrap = document.createElement("span");
+            wrap.append(code);
+            if (database) wrap.append(document.createTextNode(` \u00b7 ${database}`));
+            fragment.append(option(id, wrap, count));
+          }
+          if (options.length > MAX_CONN_OPTIONS) {
+            const more = document.createElement("div");
+            more.className = "conn-more";
+            more.textContent = format("stream.moreConnections", { count: formatCount(options.length - MAX_CONN_OPTIONS) });
+            fragment.append(more);
+          }
+          menu.replaceChildren(fragment);
+        }
+
+        function setConnMenu(open) {
+          const filter = $("conn-filter");
+          const menu = $("conn-menu");
+          const dim = $("conn-dim");
+          if (!filter || !menu) return;
+          filter.dataset.open = open ? "true" : "false";
+          $("conn-trigger").setAttribute("aria-expanded", open ? "true" : "false");
+          menu.hidden = !open;
+          if (dim) {
+            dim.hidden = !open;
+            // The filter row wraps on narrow panels; anchor the dim to its real
+            // height instead of a fixed offset.
+            const filters = filter.closest(".filters");
+            if (open && filters) dim.style.top = `${filters.offsetHeight + 14}px`;
+          }
+          if (open) renderConnMenu();
+        }
+
         function renderStreamChips() {
           const counts = new Map();
           for (const entry of state.ring) {
@@ -3988,7 +4551,39 @@
             touch("stream");
             renderNow();
           });
-          $("stream-filter").addEventListener("input", (event) => {
+          $("diag-toggle").addEventListener("click", () => {
+          setDiag($("diag-pop").hidden);
+        });
+        document.addEventListener("click", (event) => {
+          const wrap = $("diag-wrap");
+          const pop = $("diag-pop");
+          if (wrap && pop && !pop.hidden && !wrap.contains(event.target)) setDiag(false);
+        });
+        document.addEventListener("keydown", (event) => {
+          const pop = $("diag-pop");
+          if (pop && !pop.hidden && event.key === "Escape") {
+            setDiag(false);
+            $("diag-toggle").focus();
+          }
+        });
+
+        $("conn-trigger").addEventListener("click", () => {
+          setConnMenu($("conn-filter").dataset.open !== "true");
+        });
+        document.addEventListener("click", (event) => {
+          const filter = $("conn-filter");
+          if (filter && filter.dataset.open === "true" && !filter.contains(event.target)) setConnMenu(false);
+        });
+        document.addEventListener("keydown", (event) => {
+          const filter = $("conn-filter");
+          if (!filter || filter.dataset.open !== "true") return;
+          if (event.key === "Escape") {
+            setConnMenu(false);
+            $("conn-trigger").focus();
+          }
+        });
+
+        $("stream-filter").addEventListener("input", (event) => {
             options.filter = event.target.value.trim().toLowerCase();
             touch("stream");
             renderNow();
